@@ -1,0 +1,16 @@
+node_modules
+dist
+build
+.git
+.gitignore
+*.md
+.DS_Store
+npm-debug.log
+yarn-error.log
+.vscode
+.husky
+.eslintrc.cjs
+.prettierrc
+.prettierignore
+.eslintignore
+vite.config.js

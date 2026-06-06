@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  heritage-map:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: heritage-map:latest
+    container_name: heritage-map
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s

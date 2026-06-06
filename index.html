@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>湖北文化遗产日活动地图</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="top-bar">
+        <div class="header-content">
+          <h1>🏛️ 湖北文化遗产日活动地图</h1>
+          <div class="stats-container">
+            <div class="stat-item">
+              <span class="stat-icon">📍</span>
+              <div class="stat-info">
+                <span class="stat-label">活动点位</span>
+                <span class="stat-value" id="total-sites">0</span>
+              </div>
+            </div>
+            <div class="stat-item highlight">
+              <span class="stat-icon">🏆</span>
+              <div class="stat-info">
+                <span class="stat-label">主场城市(武汉)</span>
+                <span class="stat-value" id="wuhan-sites">0</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icon">🎁</span>
+              <div class="stat-info">
+                <span class="stat-label">惠民场馆</span>
+                <span class="stat-value" id="free-sites">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <aside id="filter-panel">
+          <div class="panel-header">
+            <h2>🔍 筛选条件</h2>
+            <button id="reset-filters" class="btn btn-small">重置</button>
+          </div>
+
+          <div class="filter-section">
+            <h3>活动类型</h3>
+            <div id="type-filters" class="filter-options"></div>
+          </div>
+
+          <div class="filter-section">
+            <h3>所在市州</h3>
+            <div id="city-filters" class="filter-options"></div>
+          </div>
+
+          <div class="filter-section">
+            <h3>惠民服务</h3>
+            <div class="filter-options">
+              <label class="checkbox-item">
+                <input type="checkbox" id="filter-free" value="free" />
+                <span>仅显示免费/优惠</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="filter-guide" value="guide" />
+                <span>可预约讲解</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <h3>活动形式</h3>
+            <div class="filter-options">
+              <label class="checkbox-item">
+                <input type="checkbox" id="filter-online" value="online" />
+                <span>线上活动</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="filter-offline" value="offline" />
+                <span>线下活动</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="filter-section tools-section">
+            <h3>地图工具</h3>
+            <div class="tool-buttons">
+              <button id="btn-draw-rect" class="btn btn-tool">⬜ 框选区域统计</button>
+              <button id="btn-clear-draw" class="btn btn-tool btn-secondary">清除选择</button>
+            </div>
+          </div>
+
+          <div id="selection-summary" class="selection-summary hidden">
+            <h3>📊 区域统计</h3>
+            <div id="summary-content"></div>
+          </div>
+
+          <div class="filter-section recommend-section">
+            <h3>📍 就近推荐</h3>
+            <div class="recommend-controls">
+              <div class="recommend-control">
+                <label>选择起点</label>
+                <select id="recommend-start">
+                  <option value="">-- 点击地图选择起点 --</option>
+                  <option value="current">使用地图中心</option>
+                </select>
+              </div>
+              <div class="recommend-control">
+                <label>搜索半径</label>
+                <div class="radius-slider">
+                  <input type="range" id="recommend-radius" min="5" max="100" value="30" step="5" />
+                  <span id="radius-value">30 km</span>
+                </div>
+              </div>
+              <div class="recommend-control">
+                <label>推荐数量</label>
+                <select id="recommend-limit">
+                  <option value="5">5 个</option>
+                  <option value="10" selected>10 个</option>
+                  <option value="20">20 个</option>
+                </select>
+              </div>
+              <button id="btn-find-nearby" class="btn btn-tool">🔍 查找周边活动</button>
+              <button id="btn-clear-recommend" class="btn btn-tool btn-secondary hidden">清除推荐</button>
+            </div>
+            <div id="recommend-start-marker" class="recommend-start-marker hidden">
+              <span class="marker-dot"></span>
+              <span>起点已标记</span>
+              <button id="btn-change-start" class="btn btn-small btn-secondary">更换</button>
+            </div>
+          </div>
+
+          <div id="recommend-results" class="recommend-results hidden">
+            <h3>🌟 推荐点位</h3>
+            <div id="recommend-list"></div>
+          </div>
+        </aside>
+
+        <section id="map-container">
+          <div id="map"></div>
+          <div id="map-legend">
+            <h4>图例</h4>
+            <div id="legend-items"></div>
+          </div>
+          <div id="timeline-container">
+            <div class="timeline-header">
+              <div class="timeline-title">
+                <span class="timeline-icon">📅</span>
+                <span>活动时间轴</span>
+              </div>
+              <div class="timeline-controls">
+                <button id="btn-timeline-reset" class="btn btn-small btn-secondary" title="重置时间">↺ 重置</button>
+                <div class="speed-control">
+                  <label for="timeline-speed">速度:</label>
+                  <select id="timeline-speed">
+                    <option value="2000">0.5x</option>
+                    <option value="1000" selected>1x</option>
+                    <option value="500">2x</option>
+                    <option value="250">4x</option>
+                  </select>
+                </div>
+                <button id="btn-timeline-play" class="btn btn-small" title="播放/暂停">▶ 播放</button>
+              </div>
+            </div>
+            <div class="timeline-date-display">
+              <span id="timeline-current-date">2026年6月1日</span>
+              <span class="timeline-heritage-day" id="timeline-heritage-badge">🏛️ 文化遗产日 (6月13日)</span>
+            </div>
+            <div class="timeline-slider-container">
+              <div class="timeline-track">
+                <div class="timeline-fill" id="timeline-fill"></div>
+                <div class="timeline-milestones" id="timeline-milestones"></div>
+              </div>
+              <input type="range" id="timeline-slider" min="1" max="30" value="1" step="1" class="timeline-slider" />
+            </div>
+            <div class="timeline-labels">
+              <span>6月1日</span>
+              <span>6月10日</span>
+              <span class="heritage-day-label">6月13日</span>
+              <span>6月20日</span>
+              <span>6月30日</span>
+            </div>
+            <div class="timeline-stats">
+              <span>📊 当日活动: <strong id="timeline-activity-count">0</strong> 项</span>
+              <span>📍 活动点位: <strong id="timeline-site-count">0</strong> 处</span>
+            </div>
+          </div>
+        </section>
+
+        <aside id="plan-panel">
+          <div class="panel-header">
+            <h2>📋 我的看展计划</h2>
+            <button id="clear-plan" class="btn btn-small btn-secondary">清空</button>
+          </div>
+
+          <div id="route-controls" class="route-controls hidden">
+            <div class="route-control-row">
+              <div class="route-control-item">
+                <label>排序方式</label>
+                <div class="sort-mode-toggle">
+                  <button class="btn-sort-mode active" data-mode="auto">🤖 智能排序</button>
+                  <button class="btn-sort-mode" data-mode="manual">✋ 手动排序</button>
+                </div>
+              </div>
+            </div>
+            <div class="route-control-row">
+              <div class="route-control-item">
+                <label>起点</label>
+                <select id="route-start-point">
+                  <option value="">自动选择最优起点</option>
+                </select>
+              </div>
+            </div>
+            <div class="route-control-row">
+              <div class="route-control-item full-width">
+                <button id="btn-optimize-route" class="btn btn-tool">✨ 一键优化路线</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="plan-empty" class="empty-state">
+            <p>点击活动详情中的<br />"加入看展计划"按钮</p>
+            <p class="hint">已添加的活动将自动按市州分组</p>
+          </div>
+
+          <div id="plan-content"></div>
+
+          <div id="route-summary" class="route-summary hidden">
+            <h3>🚶 路线概览</h3>
+            <div id="route-content"></div>
+            <div id="route-segments" class="route-segments"></div>
+          </div>
+        </aside>
+      </main>
+
+      <div id="popup-template" class="hidden">
+        <div class="site-popup">
+          <div class="popup-header">
+            <h3 class="site-name"></h3>
+            <span class="site-city"></span>
+          </div>
+          <div class="popup-info">
+            <p><strong>📍</strong> <span class="site-address"></span></p>
+          </div>
+          <div class="popup-activities">
+            <h4>正在举办</h4>
+            <ul class="activity-list ongoing"></ul>
+            <h4>即将举办</h4>
+            <ul class="activity-list upcoming"></ul>
+          </div>
+          <div class="popup-tags">
+            <span class="tag tag-free">🎁 免费</span>
+            <span class="tag tag-discount">💰 优惠</span>
+            <span class="tag tag-guide">🎤 可约讲解</span>
+          </div>
+          <div class="popup-actions">
+            <button class="btn btn-add-plan">➕ 加入看展计划</button>
+            <button class="btn btn-remove-plan btn-secondary hidden">❌ 移出计划</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
